@@ -15,9 +15,45 @@
 <meta name="apple-mobile-web-app-title" content="История России">
 <style>
 :root{--bg:#f4f6f8;--paper:#fff;--ink:#20252b;--muted:#5d6874;--line:#dce2e8;--accent:#355f83;--pale:#eef3f7}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:18px}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.68 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}.wrap{max-width:980px;margin:0 auto;padding:24px 18px 64px}.hero,.toc,.content,.sources{background:var(--paper);border:1px solid var(--line);border-radius:14px}.hero{padding:30px 28px;margin-bottom:16px}.hero h1{margin:0 0 9px;font-size:clamp(29px,5vw,43px);line-height:1.15;letter-spacing:-.025em}.hero p{margin:0;color:var(--muted);max-width:760px}.label{display:inline-block;color:var(--accent);font-size:13px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;margin-bottom:8px}.toc{padding:20px 24px;margin-bottom:16px}.toc h2{font-size:19px;margin:0 0 10px}.toc nav{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}.toc a{color:var(--accent);text-decoration:none;padding:6px 8px;border-radius:7px;min-height:42px}.toc a:hover{background:var(--pale)}.content{padding:26px 30px}.content h2{font-size:27px;line-height:1.25;margin:40px 0 12px;padding-bottom:9px;border-bottom:2px solid var(--line);scroll-margin-top:12px}.content h2:first-child{margin-top:0}.content h3{font-size:20px;line-height:1.35;margin:26px 0 9px}.content p{margin:8px 0 13px}.content ul,.content ol{padding-left:26px;margin:8px 0 16px}.content li{padding-left:3px;margin:5px 0}.table-wrap{width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:9px;margin:16px 0 21px}table{border-collapse:collapse;width:100%;min-width:580px;font-size:15px;line-height:1.52}th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}th{background:#edf1f5;font-weight:700}.callout{border-left:4px solid var(--accent);background:#f2f6f9;padding:12px 15px;border-radius:0 8px 8px 0;margin:14px 0}.callout p{margin:3px 0}.small{font-size:14px;color:var(--muted)}.sources{padding:22px 27px;margin-top:16px}.sources h2{margin:0 0 10px;font-size:21px}.sources li{margin:8px 0}.sources a{color:var(--accent)}.end{color:var(--muted);font-size:14px;margin-top:18px;border-top:1px solid var(--line);padding-top:12px}@media(max-width:620px){body{font-size:16px}.wrap{padding:11px 9px 48px}.hero,.toc,.content,.sources{padding:18px 16px;border-radius:11px}.toc nav{grid-template-columns:1fr;gap:0}.content h2{font-size:23px;margin-top:32px}.content h3{font-size:18px}table{min-width:540px}.content ul,.content ol{padding-left:22px}}
+
+body.locked{overflow:hidden}body.locked .wrap{display:none}#password-gate{position:fixed;inset:0;z-index:999;background:#f4f6f8;display:grid;place-items:center;padding:20px}#password-gate[hidden]{display:none}.gate-card{width:min(100%,400px);background:#fff;border:1px solid #dce2e8;border-radius:16px;padding:28px;box-shadow:0 12px 40px #172b3a18}.gate-card h1{font-size:26px;line-height:1.2;margin:0 0 10px}.gate-card p{color:#5d6874;margin:0 0 18px}.gate-card label{display:block;font-weight:650;margin-bottom:7px}.gate-card input{width:100%;height:48px;padding:10px 12px;border:1px solid #b9c4ce;border-radius:9px;font-size:18px}.gate-card button{width:100%;min-height:48px;margin-top:12px;border:0;border-radius:9px;background:#355f83;color:#fff;font-size:17px;font-weight:650;cursor:pointer}.gate-card #gate-error{min-height:24px;color:#b3261e;margin:10px 0 0}
 </style>
 </head>
-<body><main class="wrap">
+<body class="locked">
+<div id="password-gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+  <div class="gate-card">
+    <h1 id="gate-title">Вход в конспект</h1>
+    <p>Введи пароль, чтобы открыть страницу.</p>
+    <form id="gate-form">
+      <label for="gate-password">Пароль</label>
+      <input id="gate-password" type="password" inputmode="numeric" autocomplete="current-password" required autofocus>
+      <button type="submit">Открыть</button>
+      <p id="gate-error" aria-live="polite"></p>
+    </form>
+  </div>
+</div>
+<script>
+(() => {
+  const correctPassword = '1507';
+  const gate = document.getElementById('password-gate');
+  const form = document.getElementById('gate-form');
+  const input = document.getElementById('gate-password');
+  const error = document.getElementById('gate-error');
+  const unlock = () => { document.body.classList.remove('locked'); gate.hidden = true; };
+  if (sessionStorage.getItem('history-notes-unlocked') === 'yes') unlock();
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (input.value === correctPassword) {
+      sessionStorage.setItem('history-notes-unlocked', 'yes');
+      unlock();
+    } else {
+      error.textContent = 'Пароль неверный. Попробуй ещё раз.';
+      input.select();
+    }
+  });
+})();
+</script>
+<main class="wrap">
 <header class="hero"><span class="label">Конспект по темам</span><h1>История России: от империи до СССР</h1><p>Последовательно — от положения Российской империи в начале XX века до внутрипартийной борьбы 1920-х годов. Каждая тема собрана в своём разделе: основные события, даты, причины и последствия идут вместе, затем начинается следующая тема.</p><div class="callout"><p><strong>Как читать даты.</strong> До 1918 года в России действовал юлианский календарь. Поэтому события 1905–1917 годов часто указывают двумя датами: сначала старый стиль, затем новый. Например, 25 октября 1917 года по старому стилю — 7 ноября по новому.</p></div></header>
 <section class="toc"><h2>Содержание</h2><nav>
 <a href="#empire">Российская империя в начале XX века</a><a href="#parties">Политические партии</a><a href="#revolution1905">Революция 1905–1907 годов</a><a href="#duma">Государственная дума и Столыпин</a><a href="#worldwar">Первая мировая война</a><a href="#february">Февральская революция и двоевластие</a><a href="#july">Кризисы Временного правительства</a><a href="#october">Октябрьская революция</a><a href="#civilwar">Гражданская война</a><a href="#nep">НЭП</a><a href="#ussr">Образование СССР</a><a href="#power">Борьба за власть в 1920-е</a>
